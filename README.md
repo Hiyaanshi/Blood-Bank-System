@@ -15,3 +15,6 @@ To run the project, first execute the DDL file, then run the DML file, after tha
 This system helps in managing blood stock efficiently, tracking donors, ensuring safe blood supply, and handling hospital requests quickly.
 
 Developed as a DBMS mini project.
+
+
+https://bloodbank-iota-one.vercel.app/
