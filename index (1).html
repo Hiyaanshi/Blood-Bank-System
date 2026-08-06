@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HemoSync — Blood Bank Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8192C;
+    --red-dark: #B50F1F;
+    --red-light: #FF3347;
+    --red-glow: rgba(232,25,44,0.18);
+    --bg: #0A0B0F;
+    --bg2: #111318;
+    --bg3: #181B22;
+    --card: #13151C;
+    --card2: #1A1D26;
+    --border: rgba(255,255,255,0.07);
+    --border-red: rgba(232,25,44,0.3);
+    --text: #F0F2F7;
+    --text2: #9DA3B4;
+    --text3: #5E6478;
+    --green: #00D97E;
+    --yellow: #FFB800;
+    --blue: #3B82F6;
+    --purple: #8B5CF6;
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+    --shadow-red: 0 0 40px rgba(232,25,44,0.2);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--red-dark); border-radius: 3px; }
+
+  /* ======= SIDEBAR ======= */
+  .sidebar {
+    position: fixed; left:0; top:0; height:100vh; width:260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--red);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(232,25,44,0.4);
+    flex-shrink: 0;
+  }
+
+  .logo-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    font-size: 11px; color: var(--text3);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  .nav { flex:1; padding: 16px 12px; overflow-y: auto; }
+
+  .nav-section { margin-bottom: 24px; }
+  .nav-section-title {
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text3); padding: 0 12px; margin-bottom: 6px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s;
+    color: var(--text2); font-size: 14px; font-weight: 500;
+    position: relative;
+  }
+
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active {
+    background: rgba(232,25,44,0.12);
+    color: var(--red-light);
+    border: 1px solid var(--border-red);
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 3px; background: var(--red);
+    border-radius: 0 2px 2px 0; left: -1px;
+  }
+
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .nav-badge {
+    margin-left: auto; background: var(--red);
+    color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 10px;
+  }
+
+  .nav-badge.green { background: var(--green); color: #000; }
+  .nav-badge.yellow { background: var(--yellow); color: #000; }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    background: var(--bg3); cursor: pointer;
+    transition: background 0.2s;
+  }
+  .user-card:hover { background: var(--card2); }
+
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+
+  .user-info .name { font-size: 13px; font-weight: 600; }
+  .user-info .role { font-size: 11px; color: var(--text3); }
+
+  /* ======= MAIN CONTENT ======= */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  /* ======= TOPBAR ======= */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,11,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .page-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .topbar-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg2); color: var(--text2);
+    cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .topbar-btn:hover { border-color: var(--border-red); color: var(--text); background: var(--bg3); }
+
+  .btn-primary {
+    background: var(--red); color: #fff;
+    border: none; padding: 9px 18px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 0 20px rgba(232,25,44,0.3);
+  }
+  .btn-primary:hover { background: var(--red-light); box-shadow: 0 0 28px rgba(232,25,44,0.5); transform: translateY(-1px); }
+
+  .notif-btn {
+    position: relative;
+    width: 38px; height: 38px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg2); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: all 0.2s;
+  }
+  .notif-btn:hover { border-color: var(--border-red); background: var(--bg3); }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red); border: 2px solid var(--bg);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.7;transform:scale(1.2)} }
+
+  /* ======= PAGE CONTENT ======= */
+  .content { padding: 32px; flex: 1; }
+
+  /* ======= TABS ======= */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ======= STATS GRID ======= */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .stat-card:hover { border-color: var(--border-red); transform: translateY(-2px); }
+
+  .stat-card::after {
+    content: ''; position: absolute;
+    top: -40px; right: -40px;
+    width: 100px; height: 100px; border-radius: 50%;
+    background: var(--stat-color, var(--red));
+    opacity: 0.06;
+  }
+
+  .stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .stat-value {
+    font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+    line-height: 1; margin-bottom: 8px;
+  }
+  .stat-sub { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .stat-up { color: var(--green); }
+  .stat-down { color: var(--red); }
+  .stat-icon {
+    position: absolute; top: 18px; right: 18px;
+    font-size: 22px; opacity: 0.7;
+  }
+
+  /* ======= 2-COL GRID ======= */
+  .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 24px; }
+
+  /* ======= CARDS ======= */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+
+  .card-header {
+    padding: 18px 20px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .card-body { padding: 16px 20px; }
+
+  /* ======= BLOOD TYPE GRID ======= */
+  .blood-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 10px;
+    padding: 16px 20px;
+  }
+
+  .blood-item {
+    background: var(--bg3); border-radius: 10px; padding: 14px 10px;
+    text-align: center; border: 1px solid var(--border);
+    transition: all 0.2s; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .blood-item:hover { border-color: var(--item-color, var(--red)); transform: translateY(-2px); }
+  .blood-item.critical { border-color: var(--red); background: rgba(232,25,44,0.06); }
+  .blood-item.critical::before {
+    content: '⚠'; position: absolute; top: 4px; right: 6px; font-size: 9px; color: var(--red);
+  }
+
+  .blood-type { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--red-light); }
+  .blood-units { font-size: 22px; font-weight: 700; margin: 4px 0; }
+  .blood-units span { font-size: 11px; color: var(--text3); font-weight: 400; }
+  .blood-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; }
+  .blood-bar-fill { height: 100%; border-radius: 2px; background: var(--red); transition: width 1s ease; }
+  .blood-bar-fill.ok { background: var(--green); }
+  .blood-bar-fill.warn { background: var(--yellow); }
+
+  /* ======= TABLE ======= */
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 10px 16px; text-align: left;
+    font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--text3); border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: var(--bg3); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 12px 16px; font-size: 13px; vertical-align: middle; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .badge.red { background: rgba(232,25,44,0.15); color: var(--red-light); }
+  .badge.green { background: rgba(0,217,126,0.12); color: var(--green); }
+  .badge.yellow { background: rgba(255,184,0,0.12); color: var(--yellow); }
+  .badge.blue { background: rgba(59,130,246,0.12); color: var(--blue); }
+  .badge.purple { background: rgba(139,92,246,0.12); color: var(--purple); }
+
+  .blood-tag {
+    background: rgba(232,25,44,0.15); color: var(--red-light);
+    padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px;
+  }
+
+  /* ======= SEARCH BAR ======= */
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0 12px;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: var(--border-red); }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-size: 13px; padding: 10px 0;
+    font-family: 'DM Sans', sans-serif; width: 240px;
+  }
+  .search-bar input::placeholder { color: var(--text3); }
+
+  /* ======= TOOLBAR ======= */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; gap: 12px;
+  }
+  .toolbar-left { display: flex; gap: 8px; align-items: center; }
+  .toolbar-right { display: flex; gap: 8px; }
+
+  /* ======= MODAL ======= */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    z-index: 1000; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; width: 540px; max-width: 95vw;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn { from{opacity:0;transform:scale(0.94) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 6px;
+    border: 1px solid var(--border); background: none; color: var(--text2);
+    cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--bg3); color: var(--text); }
+
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ======= FORM ======= */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: span 2; }
+  label { font-size: 12px; color: var(--text2); font-weight: 500; letter-spacing: 0.3px; }
+  input, select, textarea {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px;
+    color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--border-red); }
+  select option { background: var(--bg2); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ======= ALERT CARDS ======= */
+  .alert {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; border-radius: 10px;
+    border: 1px solid; margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .alert.danger { background: rgba(232,25,44,0.07); border-color: rgba(232,25,44,0.25); }
+  .alert.warning { background: rgba(255,184,0,0.07); border-color: rgba(255,184,0,0.25); }
+  .alert.success { background: rgba(0,217,126,0.07); border-color: rgba(0,217,126,0.25); }
+  .alert.info { background: rgba(59,130,246,0.07); border-color: rgba(59,130,246,0.25); }
+  .alert-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .alert-title { font-weight: 600; margin-bottom: 2px; }
+  .alert-text { color: var(--text2); font-size: 12px; }
+
+  /* ======= ACTIVITY FEED ======= */
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 5px; flex-shrink: 0;
+  }
+  .activity-dot.red { background: var(--red); }
+  .activity-dot.green { background: var(--green); }
+  .activity-dot.yellow { background: var(--yellow); }
+  .activity-dot.blue { background: var(--blue); }
+  .activity-text { font-size: 13px; line-height: 1.5; }
+  .activity-time { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ======= PROGRESS BAR ======= */
+  .progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* ======= MINI CHART (CSS only) ======= */
+  .mini-chart { display: flex; align-items: flex-end; gap: 3px; height: 40px; padding-top: 4px; }
+  .bar { border-radius: 2px 2px 0 0; flex: 1; background: var(--bar-color, var(--red)); opacity: 0.7; transition: opacity 0.2s; min-height: 4px; }
+  .bar:hover { opacity: 1; }
+
+  /* ======= DONOR CARD ======= */
+  .donor-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s; cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .donor-card:hover { border-color: var(--border-red); background: var(--card2); transform: translateX(2px); }
+  .donor-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; flex-shrink: 0;
+  }
+  .donor-info .d-name { font-size: 14px; font-weight: 600; }
+  .donor-info .d-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .donor-right { margin-left: auto; text-align: right; }
+  .donor-right .d-count { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+  .donor-right .d-label { font-size: 11px; color: var(--text3); }
+
+  /* ======= INVENTORY ROW ======= */
+  .inv-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .inv-row:last-child { border-bottom: none; }
+  .inv-blood { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: var(--red-light); width: 36px; }
+  .inv-bar-wrap { flex: 1; }
+  .inv-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .inv-units { font-size: 13px; font-weight: 600; text-align: right; min-width: 60px; }
+
+  /* ======= REQUEST TABLE ACTIONS ======= */
+  .action-btns { display: flex; gap: 6px; }
+  .act-btn {
+    padding: 4px 10px; border-radius: 6px; border: 1px solid;
+    cursor: pointer; font-size: 11px; font-weight: 600;
+    transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .act-btn.approve { border-color: rgba(0,217,126,0.3); color: var(--green); background: rgba(0,217,126,0.06); }
+  .act-btn.approve:hover { background: rgba(0,217,126,0.15); }
+  .act-btn.reject { border-color: rgba(232,25,44,0.3); color: var(--red-light); background: rgba(232,25,44,0.06); }
+  .act-btn.reject:hover { background: rgba(232,25,44,0.15); }
+  .act-btn.view { border-color: var(--border); color: var(--text2); background: none; }
+  .act-btn.view:hover { background: var(--bg3); color: var(--text); }
+
+  /* ======= EMERGENCY BANNER ======= */
+  .emergency-banner {
+    background: linear-gradient(90deg, rgba(232,25,44,0.15), rgba(232,25,44,0.05));
+    border: 1px solid rgba(232,25,44,0.35);
+    border-radius: 12px; padding: 14px 20px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px; animation: emergencyPulse 3s infinite;
+  }
+  @keyframes emergencyPulse { 0%,100%{border-color:rgba(232,25,44,0.35)} 50%{border-color:rgba(232,25,44,0.7)} }
+  .emergency-icon { font-size: 24px; flex-shrink: 0; }
+  .emergency-text h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--red-light); }
+  .emergency-text p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .emergency-action { margin-left: auto; }
+
+  /* ======= REPORT CARDS ======= */
+  .report-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .report-card:hover { border-color: var(--border-red); transform: translateY(-2px); }
+  .report-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .report-info .r-name { font-size: 14px; font-weight: 600; }
+  .report-info .r-desc { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .report-right { margin-left: auto; font-size: 20px; color: var(--text3); }
+
+  /* ======= TOAST ======= */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    min-width: 280px; box-shadow: var(--shadow);
+    animation: toastIn 0.3s ease;
+    font-size: 13px;
+  }
+  @keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+  .toast.out { animation: toastOut 0.3s ease forwards; }
+  @keyframes toastOut { to{opacity:0;transform:translateX(20px)} }
+  .toast-icon { font-size: 16px; }
+
+  /* ======= CHIP FILTERS ======= */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--bg3);
+    color: var(--text2); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--border-red); color: var(--text); }
+  .chip.active { background: rgba(232,25,44,0.12); border-color: var(--border-red); color: var(--red-light); }
+
+  /* ======= PAGE HEADER ======= */
+  .page-header { margin-bottom: 24px; }
+  .page-header h2 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .page-header p { font-size: 14px; color: var(--text3); }
+
+  /* ======= SEPARATOR ======= */
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ======= RESPONSIVE ======= */
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .three-col { grid-template-columns: 1fr; }
+    .blood-grid { grid-template-columns: repeat(4,1fr); }
+    .content { padding: 16px; }
+  }
+
+  /* Smooth count animation helper */
+  .counting { font-variant-numeric: tabular-nums; }
+
+  /* ===== DONUT CHART ===== */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; padding: 12px 0; }
+  .donut-legend { flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { color: var(--text2); flex: 1; }
+  .legend-pct { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🩸</div>
+    <div class="logo-text">
+      <h1>Blood Bank System</h1>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-section-title">Overview</div>
+      <div class="nav-item active" onclick="navigate('dashboard',this)">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="navigate('inventory',this)">
+        <span class="icon">🏪</span> Blood Inventory
+        <span class="nav-badge yellow">2 Low</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">People</div>
+      <div class="nav-item" onclick="navigate('donors',this)">
+        <span class="icon">👤</span> Donors
+        <span class="nav-badge green">142</span>
+      </div>
+      <div class="nav-item" onclick="navigate('patients',this)">
+        <span class="icon">🏥</span> Patients
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Operations</div>
+      <div class="nav-item" onclick="navigate('requests',this)">
+        <span class="icon">📋</span> Blood Requests
+        <span class="nav-badge">7</span>
+      </div>
+      <div class="nav-item" onclick="navigate('transfusions',this)">
+        <span class="icon">💉</span> Transfusions
+      </div>
+      <div class="nav-item" onclick="navigate('alerts',this)">
+        <span class="icon">🚨</span> Alerts & Expiry
+        <span class="nav-badge">3</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">System</div>
+      <div class="nav-item" onclick="navigate('reports',this)">
+        <span class="icon">📈</span> Reports
+      </div>
+      <div class="nav-item" onclick="navigate('settings',this)">
+        <span class="icon">⚙️</span> Settings
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-info">
+       <h3>DBMS PROJECT</h3>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Search donors, patients, requests…" id="globalSearch">
+      </div>
+      <button class="topbar-btn" onclick="openModal('donationModal')">➕ Add Donation</button>
+      <button class="btn-primary" onclick="openModal('requestModal')">🩸 New Request</button>
+      <div class="notif-btn" onclick="navigate('alerts', document.querySelector('[onclick*=alerts]'))">
+        🔔<span class="notif-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="emergency-banner">
+        <span class="emergency-icon">🚨</span>
+        <div class="emergency-text">
+          <h3>EMERGENCY REQUEST — City General Hospital</h3>
+          <p>Urgent need: 8 units O− blood · Patient: Trauma Case #TRM-2847 · Received 12 mins ago</p>
+        </div>
+        <div class="emergency-action">
+          <button class="btn-primary" onclick="showToast('✅ Emergency request dispatched!','success')">Dispatch Now</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--stat-color:var(--red)">
+          <span class="stat-icon">🩸</span>
+          <div class="stat-label">Total Units Available</div>
+          <div class="stat-value counting" data-target="1248">0</div>
+          <div class="stat-sub"><span class="stat-up">↑ 48 units</span>&nbsp;this week</div>
+        </div>
+        <div class="stat-card" style="--stat-color:var(--green)">
+          <span class="stat-icon">👤</span>
+          <div class="stat-label">Registered Donors</div>
+          <div class="stat-value counting" data-target="3847">0</div>
+          <div class="stat-sub"><span class="stat-up">↑ 23 new</span>&nbsp;this month</div>
+        </div>
+        <div class="stat-card" style="--stat-color:var(--yellow)">
+          <span class="stat-icon">📋</span>
+          <div class="stat-label">Pending Requests</div>
+          <div class="stat-value counting" data-target="7">0</div>
+          <div class="stat-sub"><span class="stat-down">↑ 2 urgent</span>&nbsp;flagged</div>
+        </div>
+        <div class="stat-card" style="--stat-color:var(--blue)">
+          <span class="stat-icon">💉</span>
+          <div class="stat-label">Transfusions Today</div>
+          <div class="stat-value counting" data-target="14">0</div>
+          <div class="stat-sub"><span class="stat-up">↑ 4 vs yesterday</span></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Blood Inventory Overview -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🩸 Blood Stock Overview</div>
+            <button class="topbar-btn" onclick="navigate('inventory', document.querySelector('[onclick*=inventory]'))">View All</button>
+          </div>
+          <div class="blood-grid">
+            <div class="blood-item" style="--item-color:var(--green)">
+              <div class="blood-type">A+</div>
+              <div class="blood-units">312 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill ok" style="width:78%"></div></div>
+            </div>
+            <div class="blood-item critical">
+              <div class="blood-type">A−</div>
+              <div class="blood-units">18 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill" style="width:12%"></div></div>
+            </div>
+            <div class="blood-item" style="--item-color:var(--green)">
+              <div class="blood-type">B+</div>
+              <div class="blood-units">245 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill ok" style="width:61%"></div></div>
+            </div>
+            <div class="blood-item critical">
+              <div class="blood-type">B−</div>
+              <div class="blood-units">22 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill" style="width:15%"></div></div>
+            </div>
+            <div class="blood-item" style="--item-color:var(--yellow)">
+              <div class="blood-type">AB+</div>
+              <div class="blood-units">98 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill warn" style="width:33%"></div></div>
+            </div>
+            <div class="blood-item" style="--item-color:var(--green)">
+              <div class="blood-type">AB−</div>
+              <div class="blood-units">41 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill ok" style="width:28%"></div></div>
+            </div>
+            <div class="blood-item" style="--item-color:var(--green)">
+              <div class="blood-type">O+</div>
+              <div class="blood-units">432 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill ok" style="width:90%"></div></div>
+            </div>
+            <div class="blood-item critical">
+              <div class="blood-type">O−</div>
+              <div class="blood-units">80 <span>units</span></div>
+              <div class="blood-bar"><div class="blood-bar-fill" style="width:20%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📡 Live Activity Feed</div>
+            <span class="badge green">● Live</span>
+          </div>
+          <div class="card-body">
+            <div class="activity-item">
+              <div class="activity-dot green"></div>
+              <div>
+                <div class="activity-text"><strong>Donation received</strong> — Priya Sharma (B+), 1 unit</div>
+                <div class="activity-time">2 minutes ago · Camp ID: BDC-0041</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot red"></div>
+              <div>
+                <div class="activity-text"><strong>Emergency request</strong> — Apollo Hospital, O− (8 units)</div>
+                <div class="activity-time">12 minutes ago · Priority: CRITICAL</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot blue"></div>
+              <div>
+                <div class="activity-text"><strong>Transfusion complete</strong> — Patient ID: PT-4823 (A+)</div>
+                <div class="activity-time">28 minutes ago · Dr. Meena Iyer</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot yellow"></div>
+              <div>
+                <div class="activity-text"><strong>Stock alert</strong> — A− critically low (18 units)</div>
+                <div class="activity-time">1 hour ago · Auto-alert triggered</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot green"></div>
+              <div>
+                <div class="activity-text"><strong>New donor registered</strong> — Arjun Mehta, O+ eligible</div>
+                <div class="activity-time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot blue"></div>
+              <div>
+                <div class="activity-text"><strong>Cross-match test</strong> passed — Patient PT-5001</div>
+                <div class="activity-time">3 hours ago · Lab: Unit 2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="three-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Donations This Month</div>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom:12px">
+              <div style="font-size:28px;font-family:'Syne',sans-serif;font-weight:800">287 <span style="font-size:14px;color:var(--text3);font-weight:400">units</span></div>
+              <div style="font-size:12px;color:var(--green)">↑ 18% vs last month</div>
+            </div>
+            <div class="mini-chart">
+              <div class="bar" style="height:40%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:55%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:48%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:70%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:60%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:80%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:65%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:90%;--bar-color:var(--red-light)"></div>
+              <div class="bar" style="height:75%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:100%;--bar-color:var(--red-light)"></div>
+              <div class="bar" style="height:85%;--bar-color:var(--red)"></div>
+              <div class="bar" style="height:70%;--bar-color:var(--red)"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px">
+              <span>Apr 1</span><span>Apr 15</span><span>Apr 30</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🍩 Blood Type Distribution</div>
+          </div>
+          <div class="card-body">
+            <div class="donut-wrap">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#E8192C" stroke-width="14" stroke-dasharray="119 69" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#FFB800" stroke-width="14" stroke-dasharray="78 110" stroke-dashoffset="-119" transform="rotate(-90 40 40)"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#3B82F6" stroke-width="14" stroke-dasharray="35 153" stroke-dashoffset="-197" transform="rotate(-90 40 40)"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#00D97E" stroke-width="14" stroke-dasharray="20 168" stroke-dashoffset="-232" transform="rotate(-90 40 40)"/>
+                <text x="40" y="44" text-anchor="middle" fill="#F0F2F7" font-size="11" font-family="Syne" font-weight="700">1248</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div><span class="legend-label">O+ / O−</span><span class="legend-pct" style="color:var(--red)">41%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div><span class="legend-label">A+ / A−</span><span class="legend-pct" style="color:var(--yellow)">26%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div><span class="legend-label">B+ / B−</span><span class="legend-pct" style="color:var(--blue)">21%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span class="legend-label">AB+ / AB−</span><span class="legend-pct" style="color:var(--green)">11%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Quick Actions</div>
+          </div>
+          <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="topbar-btn" style="flex-direction:column;padding:14px;text-align:center;gap:6px;font-size:12px;border-radius:10px" onclick="openModal('donationModal')">
+              <span style="font-size:22px">🩸</span> Add Donation
+            </button>
+            <button class="topbar-btn" style="flex-direction:column;padding:14px;text-align:center;gap:6px;font-size:12px;border-radius:10px" onclick="openModal('donorModal')">
+              <span style="font-size:22px">👤</span> Register Donor
+            </button>
+            <button class="topbar-btn" style="flex-direction:column;padding:14px;text-align:center;gap:6px;font-size:12px;border-radius:10px" onclick="openModal('requestModal')">
+              <span style="font-size:22px">📋</span> New Request
+            </button>
+            <button class="topbar-btn" style="flex-direction:column;padding:14px;text-align:center;gap:6px;font-size:12px;border-radius:10px" onclick="navigate('reports',document.querySelector('[onclick*=reports]'))">
+              <span style="font-size:22px">📊</span> View Reports
+            </button>
+            <button class="topbar-btn" style="flex-direction:column;padding:14px;text-align:center;gap:6px;font-size:12px;border-radius:10px" onclick="showToast('🧪 Lab module opening...','info')">
+              <span style="font-size:22px">🧪</span> Cross-Match
+            </button>
+            <button class="topbar-btn" style="flex-direction:column;padding:14px;text-align:center;gap:6px;font-size:12px;border-radius:10px" onclick="showToast('📢 Camp broadcast sent!','success')">
+              <span style="font-size:22px">📢</span> Camp Drive
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== INVENTORY PAGE ===== -->
+    <div class="page" id="page-inventory">
+      <div class="page-header">
+        <h2>🏪 Blood Inventory</h2>
+        <p>Manage and monitor all blood units across storage units</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="chips">
+            <div class="chip active" onclick="filterChip(this,'all')">All Types</div>
+            <div class="chip" onclick="filterChip(this,'low')">⚠ Low Stock</div>
+            <div class="chip" onclick="filterChip(this,'expiring')">⏳ Expiring Soon</div>
+            <div class="chip" onclick="filterChip(this,'fresh')">✅ Fresh</div>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <button class="topbar-btn" onclick="showToast('📥 Export complete','success')">📥 Export CSV</button>
+          <button class="btn-primary" onclick="openModal('donationModal')">➕ Add Units</button>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Stock Levels by Blood Type</div>
+            <span style="font-size:12px;color:var(--text3)">Updated just now</span>
+          </div>
+          <div class="card-body">
+            <div class="inv-row">
+              <div class="inv-blood">A+</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>312 units · Expires: 12 units on May 5</span><span style="color:var(--green)">Good</span></div>
+                <div class="progress"><div class="progress-fill" style="width:78%;background:var(--green)"></div></div>
+              </div>
+              <div class="inv-units">312 u</div>
+            </div>
+            <div class="inv-row">
+              <div class="inv-blood" style="color:var(--red)">A−</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>18 units · CRITICAL LOW</span><span style="color:var(--red)">⚠ Critical</span></div>
+                <div class="progress"><div class="progress-fill" style="width:12%;background:var(--red)"></div></div>
+              </div>
+              <div class="inv-units" style="color:var(--red)">18 u</div>
+            </div>
+            <div class="inv-row">
+              <div class="inv-blood">B+</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>245 units · Stable</span><span style="color:var(--green)">Good</span></div>
+                <div class="progress"><div class="progress-fill" style="width:61%;background:var(--green)"></div></div>
+              </div>
+              <div class="inv-units">245 u</div>
+            </div>
+            <div class="inv-row">
+              <div class="inv-blood" style="color:var(--yellow)">B−</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>22 units · Low</span><span style="color:var(--yellow)">⚠ Low</span></div>
+                <div class="progress"><div class="progress-fill" style="width:15%;background:var(--yellow)"></div></div>
+              </div>
+              <div class="inv-units" style="color:var(--yellow)">22 u</div>
+            </div>
+            <div class="inv-row">
+              <div class="inv-blood">AB+</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>98 units · Moderate</span><span style="color:var(--yellow)">Watch</span></div>
+                <div class="progress"><div class="progress-fill" style="width:33%;background:var(--yellow)"></div></div>
+              </div>
+              <div class="inv-units">98 u</div>
+            </div>
+            <div class="inv-row">
+              <div class="inv-blood">AB−</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>41 units · Adequate</span><span style="color:var(--green)">Good</span></div>
+                <div class="progress"><div class="progress-fill" style="width:28%;background:var(--green)"></div></div>
+              </div>
+              <div class="inv-units">41 u</div>
+            </div>
+            <div class="inv-row">
+              <div class="inv-blood">O+</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>432 units · High stock</span><span style="color:var(--green)">Excellent</span></div>
+                <div class="progress"><div class="progress-fill" style="width:90%;background:var(--green)"></div></div>
+              </div>
+              <div class="inv-units">432 u</div>
+            </div>
+            <div class="inv-row">
+              <div class="inv-blood" style="color:var(--red)">O−</div>
+              <div class="inv-bar-wrap">
+                <div class="inv-label"><span>80 units · Below threshold</span><span style="color:var(--yellow)">⚠ Watch</span></div>
+                <div class="progress"><div class="progress-fill" style="width:20%;background:var(--yellow)"></div></div>
+              </div>
+              <div class="inv-units" style="color:var(--yellow)">80 u</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⏳ Expiring Units</div>
+              <span class="badge red">8 units</span>
+            </div>
+            <div class="card-body" style="padding-top:10px">
+              <div class="activity-item">
+                <div class="activity-dot red"></div>
+                <div>
+                  <div class="activity-text"><span class="blood-tag">A+</span> &nbsp;12 units — <strong style="color:var(--red)">Expires May 5</strong></div>
+                  <div class="activity-time">Bag IDs: BG-3401 to BG-3412</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot yellow"></div>
+                <div>
+                  <div class="activity-text"><span class="blood-tag">B+</span> &nbsp;6 units — <strong style="color:var(--yellow)">Expires May 8</strong></div>
+                  <div class="activity-time">Bag IDs: BG-3190 to BG-3195</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot yellow"></div>
+                <div>
+                  <div class="activity-text"><span class="blood-tag">O+</span> &nbsp;4 units — <strong style="color:var(--yellow)">Expires May 10</strong></div>
+                  <div class="activity-time">Bag IDs: BG-2981 to BG-2984</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🌡️ Storage Units</div>
+            </div>
+            <div class="card-body">
+              <div class="activity-item">
+                <div class="activity-dot green"></div>
+                <div style="flex:1">
+                  <div class="activity-text">Refrigerator A — 2°C–6°C</div>
+                  <div class="activity-time">Whole Blood · 420 bags · ✅ Optimal</div>
+                </div>
+                <span class="badge green">Online</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot green"></div>
+                <div style="flex:1">
+                  <div class="activity-text">Freezer B — −18°C</div>
+                  <div class="activity-time">FFP / Cryo · 210 units · ✅ Optimal</div>
+                </div>
+                <span class="badge green">Online</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot yellow"></div>
+                <div style="flex:1">
+                  <div class="activity-text">Agitator C — 20°C–24°C</div>
+                  <div class="activity-time">Platelets · 88 units · ⚠ Temp check</div>
+                </div>
+                <span class="badge yellow">Warning</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DONORS PAGE ===== -->
+    <div class="page" id="page-donors">
+      <div class="page-header">
+        <h2>👤 Donor Management</h2>
+        <p>Register, track, and manage blood donors</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Search by name, blood type, ID…">
+          </div>
+          <select style="width:130px">
+            <option>All Blood Types</option>
+            <option>A+</option><option>A−</option>
+            <option>B+</option><option>B−</option>
+            <option>AB+</option><option>AB−</option>
+            <option>O+</option><option>O−</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button class="topbar-btn" onclick="showToast('📥 Donor list exported','success')">📥 Export</button>
+          <button class="btn-primary" onclick="openModal('donorModal')">➕ Register Donor</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Donor Registry <span style="color:var(--text3);font-weight:400;font-size:13px">(Showing 8 of 3,847)</span></div>
+          <div class="chips">
+            <div class="chip active" onclick="filterChip(this)">All</div>
+            <div class="chip" onclick="filterChip(this)">Eligible</div>
+            <div class="chip" onclick="filterChip(this)">Deferred</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Donor ID</th>
+                <th>Name</th>
+                <th>Blood Type</th>
+                <th>Age</th>
+                <th>Contact</th>
+                <th>Last Donation</th>
+                <th>Total Donations</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="donorTable">
+              <tr><td>#DN-1001</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">PS</div>Priya Sharma</div></td><td><span class="blood-tag">B+</span></td><td>29</td><td>+91 98001 23456</td><td>Apr 28, 2025</td><td>8</td><td><span class="badge green">Eligible</span></td><td><div class="action-btns"><button class="act-btn view" onclick="showToast('👁 Donor profile opened','info')">View</button><button class="act-btn approve" onclick="showToast('🩸 Donation scheduled','success')">Schedule</button></div></td></tr>
+              <tr><td>#DN-1002</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">AM</div>Arjun Mehta</div></td><td><span class="blood-tag">O+</span></td><td>34</td><td>+91 97112 88901</td><td>Feb 10, 2025</td><td>15</td><td><span class="badge green">Eligible</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve">Schedule</button></div></td></tr>
+              <tr><td>#DN-1003</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">NK</div>Neha Kapoor</div></td><td><span class="blood-tag">A−</span></td><td>26</td><td>+91 88021 44321</td><td>Mar 2, 2025</td><td>4</td><td><span class="badge yellow">Deferred 30d</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn reject">Deferred</button></div></td></tr>
+              <tr><td>#DN-1004</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">RS</div>Ravi Singh</div></td><td><span class="blood-tag">AB+</span></td><td>41</td><td>+91 99900 56789</td><td>Apr 15, 2025</td><td>22</td><td><span class="badge green">Eligible</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve">Schedule</button></div></td></tr>
+              <tr><td>#DN-1005</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">SP</div>Sunita Patel</div></td><td><span class="blood-tag">O−</span></td><td>32</td><td>+91 70011 23456</td><td>Jan 20, 2025</td><td>11</td><td><span class="badge green">Eligible</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve">Schedule</button></div></td></tr>
+              <tr><td>#DN-1006</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">VK</div>Vijay Kumar</div></td><td><span class="blood-tag">B−</span></td><td>38</td><td>+91 91234 56780</td><td>Mar 18, 2025</td><td>7</td><td><span class="badge red">Ineligible</span></td><td><div class="action-btns"><button class="act-btn view">View</button></div></td></tr>
+              <tr><td>#DN-1007</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">AG</div>Anita Gupta</div></td><td><span class="blood-tag">A+</span></td><td>25</td><td>+91 86543 21098</td><td>Apr 22, 2025</td><td>3</td><td><span class="badge green">Eligible</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve">Schedule</button></div></td></tr>
+              <tr><td>#DN-1008</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:11px">MR</div>Manish Rao</div></td><td><span class="blood-tag">AB−</span></td><td>45</td><td>+91 77000 88822</td><td>Apr 1, 2025</td><td>18</td><td><span class="badge green">Eligible</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve">Schedule</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PATIENTS PAGE ===== -->
+    <div class="page" id="page-patients">
+      <div class="page-header">
+        <h2>🏥 Patient Records</h2>
+        <p>Track patient blood requirements and transfusion history</p>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Search patient name, ID, ward…">
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <button class="topbar-btn">📥 Export</button>
+          <button class="btn-primary" onclick="openModal('patientModal')">➕ Add Patient</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Patient ID</th><th>Name</th><th>Blood Type</th><th>Ward</th><th>Doctor</th><th>Units Needed</th><th>Units Given</th><th>Priority</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#PT-4801</td><td>Kavya Reddy</td><td><span class="blood-tag">A+</span></td><td>ICU</td><td>Dr. Sharma</td><td>4</td><td>2</td><td><span class="badge red">Critical</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve" onclick="showToast('💉 Transfusion initiated','success')">Transfuse</button></div></td></tr>
+              <tr><td>#PT-4802</td><td>Rohan Das</td><td><span class="blood-tag">B+</span></td><td>Surgery</td><td>Dr. Iyer</td><td>2</td><td>2</td><td><span class="badge green">Stable</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve">Transfuse</button></div></td></tr>
+              <tr><td>#PT-4803</td><td>Fatima Khan</td><td><span class="blood-tag">O−</span></td><td>Emergency</td><td>Dr. Rao</td><td>6</td><td>0</td><td><span class="badge red">Critical</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve" onclick="showToast('💉 Transfusion initiated','success')">Transfuse</button></div></td></tr>
+              <tr><td>#PT-4804</td><td>Suresh Nair</td><td><span class="blood-tag">AB+</span></td><td>Oncology</td><td>Dr. Mehta</td><td>3</td><td>1</td><td><span class="badge yellow">Moderate</span></td><td><div class="action-btns"><button class="act-btn view">View</button><button class="act-btn approve">Transfuse</button></div></td></tr>
+              <tr><td>#PT-4805</td><td>Lakshmi Devi</td><td><span class="blood-tag">A−</span></td><td>Maternity</td><td>Dr. Joshi</td><td>1</td><td>1</td><td><span class="badge green">Stable</span></td><td><div class="action-btns"><button class="act-btn view">View</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REQUESTS PAGE ===== -->
+    <div class="page" id="page-requests">
+      <div class="page-header">
+        <h2>📋 Blood Requests</h2>
+        <p>Manage incoming and outgoing blood requests from hospitals</p>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="chips">
+            <div class="chip active" onclick="filterChip(this)">All (12)</div>
+            <div class="chip" onclick="filterChip(this)">🔴 Urgent (3)</div>
+            <div class="chip" onclick="filterChip(this)">🟡 Pending (7)</div>
+            <div class="chip" onclick="filterChip(this)">✅ Fulfilled (2)</div>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-primary" onclick="openModal('requestModal')">➕ New Request</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Request ID</th><th>Hospital</th><th>Blood Type</th><th>Units</th><th>Requested By</th><th>Date & Time</th><th>Priority</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#RQ-0841</td><td>Apollo Hospital</td><td><span class="blood-tag">O−</span></td><td>8</td><td>Dr. Vijay S.</td><td>Apr 30, 09:12</td><td><span class="badge red">🔴 Emergency</span></td><td><span class="badge yellow">Pending</span></td><td><div class="action-btns"><button class="act-btn approve" onclick="showToast('✅ Request #RQ-0841 approved!','success')">Approve</button><button class="act-btn reject">Reject</button><button class="act-btn view">View</button></div></td></tr>
+              <tr><td>#RQ-0840</td><td>Fortis Hospital</td><td><span class="blood-tag">A+</span></td><td>3</td><td>Dr. Anita M.</td><td>Apr 30, 08:44</td><td><span class="badge yellow">🟡 Urgent</span></td><td><span class="badge yellow">Pending</span></td><td><div class="action-btns"><button class="act-btn approve" onclick="showToast('✅ Request approved!','success')">Approve</button><button class="act-btn reject">Reject</button><button class="act-btn view">View</button></div></td></tr>
+              <tr><td>#RQ-0839</td><td>Max Healthcare</td><td><span class="blood-tag">B+</span></td><td>2</td><td>Dr. Sunil R.</td><td>Apr 29, 18:30</td><td><span class="badge blue">🔵 Routine</span></td><td><span class="badge green">Fulfilled</span></td><td><div class="action-btns"><button class="act-btn view">View</button></div></td></tr>
+              <tr><td>#RQ-0838</td><td>AIIMS Delhi</td><td><span class="blood-tag">AB−</span></td><td>1</td><td>Dr. Preeti K.</td><td>Apr 29, 14:15</td><td><span class="badge yellow">🟡 Urgent</span></td><td><span class="badge yellow">Pending</span></td><td><div class="action-btns"><button class="act-btn approve" onclick="showToast('✅ Request approved!','success')">Approve</button><button class="act-btn reject">Reject</button><button class="act-btn view">View</button></div></td></tr>
+              <tr><td>#RQ-0837</td><td>City General</td><td><span class="blood-tag">O+</span></td><td>5</td><td>Dr. Ramesh P.</td><td>Apr 29, 11:00</td><td><span class="badge blue">🔵 Routine</span></td><td><span class="badge green">Fulfilled</span></td><td><div class="action-btns"><button class="act-btn view">View</button></div></td></tr>
+              <tr><td>#RQ-0836</td><td>Narayana Health</td><td><span class="blood-tag">B−</span></td><td>4</td><td>Dr. Kavita L.</td><td>Apr 29, 09:20</td><td><span class="badge red">🔴 Emergency</span></td><td><span class="badge yellow">Pending</span></td><td><div class="action-btns"><button class="act-btn approve" onclick="showToast('✅ Request approved!','success')">Approve</button><button class="act-btn reject">Reject</button><button class="act-btn view">View</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TRANSFUSIONS PAGE ===== -->
+    <div class="page" id="page-transfusions">
+      <div class="page-header">
+        <h2>💉 Transfusion Records</h2>
+        <p>Complete log of all transfusions and cross-match results</p>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Search by patient, bag ID, doctor…">
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <button class="topbar-btn" onclick="showToast('📥 Export ready','success')">📥 Export</button>
+          <button class="btn-primary" onclick="openModal('transfusionModal')">➕ Record Transfusion</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Trans. ID</th><th>Patient</th><th>Blood Type</th><th>Units</th><th>Bag ID</th><th>Doctor</th><th>Date</th><th>Cross-Match</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#TR-2201</td><td>Kavya Reddy (PT-4801)</td><td><span class="blood-tag">A+</span></td><td>2</td><td>BG-3320</td><td>Dr. Sharma</td><td>Apr 30, 10:00</td><td><span class="badge green">✅ Pass</span></td><td><span class="badge green">Complete</span></td></tr>
+              <tr><td>#TR-2200</td><td>Rohan Das (PT-4802)</td><td><span class="blood-tag">B+</span></td><td>2</td><td>BG-3190</td><td>Dr. Iyer</td><td>Apr 29, 15:30</td><td><span class="badge green">✅ Pass</span></td><td><span class="badge green">Complete</span></td></tr>
+              <tr><td>#TR-2199</td><td>Suresh Nair (PT-4804)</td><td><span class="blood-tag">AB+</span></td><td>1</td><td>BG-2800</td><td>Dr. Mehta</td><td>Apr 29, 11:00</td><td><span class="badge green">✅ Pass</span></td><td><span class="badge green">Complete</span></td></tr>
+              <tr><td>#TR-2198</td><td>Unknown (PT-4810)</td><td><span class="blood-tag">O+</span></td><td>3</td><td>BG-2781</td><td>Dr. Rao</td><td>Apr 28, 22:00</td><td><span class="badge red">⚠ React</span></td><td><span class="badge red">Stopped</span></td></tr>
+              <tr><td>#TR-2197</td><td>Lakshmi Devi (PT-4805)</td><td><span class="blood-tag">A−</span></td><td>1</td><td>BG-3100</td><td>Dr. Joshi</td><td>Apr 28, 14:00</td><td><span class="badge green">✅ Pass</span></td><td><span class="badge green">Complete</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ALERTS PAGE ===== -->
+    <div class="page" id="page-alerts">
+      <div class="page-header">
+        <h2>🚨 Alerts & Expiry</h2>
+        <p>Critical notifications requiring immediate action</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:12px">🔴 Critical Alerts</h3>
+          <div class="alert danger">
+            <span class="alert-icon">🩸</span>
+            <div>
+              <div class="alert-title">A− Blood Critically Low</div>
+              <div class="alert-text">Only 18 units remaining. Minimum threshold is 50 units. Donor recruitment urgently needed.</div>
+            </div>
+          </div>
+          <div class="alert danger">
+            <span class="alert-icon">🏥</span>
+            <div>
+              <div class="alert-title">Emergency Request — O− (8 units)</div>
+              <div class="alert-text">Apollo Hospital trauma case awaiting dispatch. Request pending 23 minutes.</div>
+            </div>
+          </div>
+          <div class="alert warning">
+            <span class="alert-icon">⚠️</span>
+            <div>
+              <div class="alert-title">B− Near Threshold</div>
+              <div class="alert-text">22 units available. Threshold: 30 units. Schedule camp drive soon.</div>
+            </div>
+          </div>
+          <div class="alert warning">
+            <span class="alert-icon">🌡️</span>
+            <div>
+              <div class="alert-title">Agitator Unit C — Temperature Warning</div>
+              <div class="alert-text">Temperature reading 24.8°C, above 24°C threshold. Inspect immediately.</div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:12px;margin-top:20px">ℹ️ Informational</h3>
+          <div class="alert info">
+            <span class="alert-icon">📅</span>
+            <div>
+              <div class="alert-title">Scheduled Camp Drive — May 3</div>
+              <div class="alert-text">City Community Hall. Expected: 80+ donors. Organizer: Ritu Verma.</div>
+            </div>
+          </div>
+          <div class="alert success">
+            <span class="alert-icon">✅</span>
+            <div>
+              <div class="alert-title">AB+ Stock Replenished</div>
+              <div class="alert-text">Received 40 new units from Regional Blood Center. Stock now at 98 units.</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:12px">⏳ Expiring Soon</h3>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Bag ID</th><th>Type</th><th>Units</th><th>Expiry</th><th>Days Left</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>BG-3401–3412</td><td><span class="blood-tag">A+</span></td><td>12</td><td>May 5</td><td><span style="color:var(--red);font-weight:700">5 days</span></td><td><button class="act-btn approve" onclick="showToast('📢 Priority alert sent to hospitals','success')">Alert Hospitals</button></td></tr>
+                  <tr><td>BG-3190–3195</td><td><span class="blood-tag">B+</span></td><td>6</td><td>May 8</td><td><span style="color:var(--yellow);font-weight:700">8 days</span></td><td><button class="act-btn approve" onclick="showToast('📢 Alert sent','success')">Alert Hospitals</button></td></tr>
+                  <tr><td>BG-2981–2984</td><td><span class="blood-tag">O+</span></td><td>4</td><td>May 10</td><td><span style="color:var(--yellow);font-weight:700">10 days</span></td><td><button class="act-btn view">Manage</button></td></tr>
+                  <tr><td>BG-2400–2405</td><td><span class="blood-tag">AB+</span></td><td>6</td><td>May 12</td><td><span style="color:var(--text2);font-weight:700">12 days</span></td><td><button class="act-btn view">Manage</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:12px;margin-top:20px">⚙️ Alert Settings</h3>
+          <div class="card">
+            <div class="card-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                <div>
+                  <div style="font-size:13px;font-weight:600">Low Stock SMS Alert</div>
+                  <div style="font-size:11px;color:var(--text3)">Trigger when below threshold</div>
+                </div>
+                <label style="cursor:pointer">
+                  <input type="checkbox" checked onchange="showToast('⚙️ Setting updated','info')" style="width:auto;accent-color:var(--red)">
+                </label>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                <div>
+                  <div style="font-size:13px;font-weight:600">Expiry Email Notification</div>
+                  <div style="font-size:11px;color:var(--text3)">7 days before expiry</div>
+                </div>
+                <label style="cursor:pointer">
+                  <input type="checkbox" checked onchange="showToast('⚙️ Setting updated','info')" style="width:auto;accent-color:var(--red)">
+                </label>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-size:13px;font-weight:600">Emergency Push Notification</div>
+                  <div style="font-size:11px;color:var(--text3)">Real-time critical alerts</div>
+                </div>
+                <label style="cursor:pointer">
+                  <input type="checkbox" checked onchange="showToast('⚙️ Setting updated','info')" style="width:auto;accent-color:var(--red)">
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <h2>📈 Reports & Analytics</h2>
+        <p>Comprehensive data insights and downloadable reports</p>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card"><span class="stat-icon">🩸</span><div class="stat-label">Units Collected (Apr)</div><div class="stat-value">287</div><div class="stat-sub"><span class="stat-up">↑ 18%</span> vs March</div></div>
+        <div class="stat-card"><span class="stat-icon">💉</span><div class="stat-label">Transfusions (Apr)</div><div class="stat-value">194</div><div class="stat-sub"><span class="stat-up">↑ 7%</span> vs March</div></div>
+        <div class="stat-card"><span class="stat-icon">🗑️</span><div class="stat-label">Units Discarded</div><div class="stat-value">14</div><div class="stat-sub"><span class="stat-down">↑ 3</span> expiry-related</div></div>
+        <div class="stat-card"><span class="stat-icon">✅</span><div class="stat-label">Request Fulfillment</div><div class="stat-value">94%</div><div class="stat-sub"><span class="stat-up">↑ 2%</span> improvement</div></div>
+      </div>
+
+      <div class="three-col">
+        <div class="report-card" onclick="showToast('📊 Monthly report generated!','success')">
+          <div class="report-icon" style="background:rgba(232,25,44,0.12)">📊</div>
+          <div class="report-info">
+            <div class="r-name">Monthly Summary</div>
+            <div class="r-desc">April 2025 collection, transfusion & discard report</div>
+          </div>
+          <div class="report-right">↗</div>
+        </div>
+        <div class="report-card" onclick="showToast('👤 Donor activity report ready','success')">
+          <div class="report-icon" style="background:rgba(59,130,246,0.12)">👤</div>
+          <div class="report-info">
+            <div class="r-name">Donor Activity</div>
+            <div class="r-desc">Top donors, frequency, deferral rates</div>
+          </div>
+          <div class="report-right">↗</div>
+        </div>
+        <div class="report-card" onclick="showToast('🏥 Hospital utilization report ready','success')">
+          <div class="report-icon" style="background:rgba(139,92,246,0.12)">🏥</div>
+          <div class="report-info">
+            <div class="r-name">Hospital Utilization</div>
+            <div class="r-desc">Requests vs fulfillment by hospital</div>
+          </div>
+          <div class="report-right">↗</div>
+        </div>
+        <div class="report-card" onclick="showToast('⏳ Expiry analysis report ready','success')">
+          <div class="report-icon" style="background:rgba(255,184,0,0.12)">⏳</div>
+          <div class="report-info">
+            <div class="r-name">Expiry Analysis</div>
+            <div class="r-desc">Units expiring, waste reduction insights</div>
+          </div>
+          <div class="report-right">↗</div>
+        </div>
+        <div class="report-card" onclick="showToast('🩸 Inventory trend report ready','success')">
+          <div class="report-icon" style="background:rgba(0,217,126,0.12)">🩸</div>
+          <div class="report-info">
+            <div class="r-name">Inventory Trends</div>
+            <div class="r-desc">Stock fluctuation by blood type, 6-month view</div>
+          </div>
+          <div class="report-right">↗</div>
+        </div>
+        <div class="report-card" onclick="showToast('🧪 Compatibility report ready','success')">
+          <div class="report-icon" style="background:rgba(232,25,44,0.12)">🧪</div>
+          <div class="report-info">
+            <div class="r-name">Cross-Match Results</div>
+            <div class="r-desc">Compatibility test outcomes, reaction log</div>
+          </div>
+          <div class="report-right">↗</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <h2>⚙️ System Settings</h2>
+        <p>Configure blood bank parameters, thresholds, and system preferences</p>
+      </div>
+
+      <div class="two-col">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">🩸 Blood Stock Thresholds</div></div>
+            <div class="card-body">
+              <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Set minimum unit thresholds for alerts. Alerts trigger when stock falls below these values.</p>
+              <div class="form-row">
+                <div class="form-group"><label>A+ Minimum (units)</label><input type="number" value="50"></div>
+                <div class="form-group"><label>A− Minimum (units)</label><input type="number" value="30"></div>
+                <div class="form-group"><label>B+ Minimum (units)</label><input type="number" value="50"></div>
+                <div class="form-group"><label>B− Minimum (units)</label><input type="number" value="30"></div>
+                <div class="form-group"><label>O+ Minimum (units)</label><input type="number" value="80"></div>
+                <div class="form-group"><label>O− Minimum (units)</label><input type="number" value="50"></div>
+                <div class="form-group"><label>AB+ Minimum (units)</label><input type="number" value="30"></div>
+                <div class="form-group"><label>AB− Minimum (units)</label><input type="number" value="20"></div>
+              </div>
+              <button class="btn-primary" onclick="showToast('✅ Thresholds saved!','success')">Save Thresholds</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏥 Hospital Network</div></div>
+            <div class="card-body">
+              <div class="activity-item"><div class="activity-dot green"></div><div style="flex:1"><div class="activity-text">Apollo Hospitals — Connected</div><div class="activity-time">API: Active · Last sync: 2 min ago</div></div><button class="act-btn reject" onclick="showToast('🔌 Hospital disconnected','info')">Remove</button></div>
+              <div class="activity-item"><div class="activity-dot green"></div><div style="flex:1"><div class="activity-text">Fortis Healthcare — Connected</div><div class="activity-time">API: Active · Last sync: 5 min ago</div></div><button class="act-btn reject" onclick="showToast('🔌 Hospital disconnected','info')">Remove</button></div>
+              <div class="activity-item"><div class="activity-dot green"></div><div style="flex:1"><div class="activity-text">Max Healthcare — Connected</div><div class="activity-time">API: Active · Last sync: 1 min ago</div></div><button class="act-btn reject" onclick="showToast('🔌 Hospital disconnected','info')">Remove</button></div>
+              <button class="topbar-btn" style="margin-top:12px;width:100%;justify-content:center" onclick="showToast('🏥 Hospital onboarding initiated','info')">➕ Add Hospital</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">👥 User Management</div></div>
+            <div class="card-body">
+              <div class="donor-card">
+                <div class="avatar">DR</div>
+                <div class="donor-info">
+                  <div class="d-name">Dr. Rajesh Kumar</div>
+                  <div class="d-meta">Admin · All permissions</div>
+                </div>
+                <span class="badge green">Admin</span>
+              </div>
+              <div class="donor-card">
+                <div class="avatar" style="background:linear-gradient(135deg,var(--blue),#1d4ed8)">MI</div>
+                <div class="donor-info">
+                  <div class="d-name">Dr. Meena Iyer</div>
+                  <div class="d-meta">Doctor · Transfusion access</div>
+                </div>
+                <span class="badge blue">Doctor</span>
+              </div>
+              <div class="donor-card">
+                <div class="avatar" style="background:linear-gradient(135deg,var(--green),#047857)">LS</div>
+                <div class="donor-info">
+                  <div class="d-name">Lab Staff · Suresh</div>
+                  <div class="d-meta">Lab Tech · Inventory access</div>
+                </div>
+                <span class="badge purple">Lab</span>
+              </div>
+              <button class="topbar-btn" style="margin-top:8px;width:100%;justify-content:center" onclick="showToast('👤 Add user form opening…','info')">➕ Add User</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🔔 Notification Config</div></div>
+            <div class="card-body">
+              <div class="form-group" style="margin-bottom:12px"><label>Admin Email</label><input type="email" value="admin@hemosync.in"></div>
+              <div class="form-group" style="margin-bottom:12px"><label>SMS Gateway Number</label><input type="text" value="+91 98000 00000"></div>
+              <div class="form-group" style="margin-bottom:14px"><label>Expiry Alert Days Before</label><input type="number" value="7"></div>
+              <button class="btn-primary" onclick="showToast('✅ Notification settings saved!','success')">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ======= MODALS ======= -->
+
+<!-- Add Donation Modal -->
+<div class="modal-overlay" id="donationModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🩸 Record Blood Donation</div>
+      <button class="modal-close" onclick="closeModal('donationModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Donor ID / Name</label><input type="text" placeholder="Search or enter donor"></div>
+        <div class="form-group"><label>Blood Type</label><select><option>Select…</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
+        <div class="form-group"><label>Units Collected (mL)</label><input type="number" value="450"></div>
+        <div class="form-group"><label>Collection Date</label><input type="date"></div>
+        <div class="form-group"><label>Bag ID</label><input type="text" placeholder="Auto-generated or manual"></div>
+        <div class="form-group"><label>Assigned Storage Unit</label><select><option>Refrigerator A</option><option>Refrigerator B</option><option>Freezer B</option></select></div>
+        <div class="form-group"><label>Hemoglobin (g/dL)</label><input type="number" placeholder="e.g. 13.5"></div>
+        <div class="form-group"><label>Blood Pressure</label><input type="text" placeholder="e.g. 120/80"></div>
+        <div class="form-group full"><label>Notes</label><textarea placeholder="Any remarks about this donation…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-btn" onclick="closeModal('donationModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('donationModal');showToast('✅ Donation recorded successfully!','success')">Save Donation</button>
+    </div>
+  </div>
+</div>
+
+<!-- Register Donor Modal -->
+<div class="modal-overlay" id="donorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👤 Register New Donor</div>
+      <button class="modal-close" onclick="closeModal('donorModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input type="text" placeholder="Enter full name"></div>
+        <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+        <div class="form-group"><label>Gender</label><select><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="form-group"><label>Blood Type</label><select><option>Select…</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="form-group"><label>Email Address</label><input type="email" placeholder="donor@email.com"></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" placeholder="Min 50 kg"></div>
+        <div class="form-group"><label>ID Type</label><select><option>Aadhaar</option><option>Passport</option><option>PAN</option><option>Voter ID</option></select></div>
+        <div class="form-group full"><label>Address</label><textarea placeholder="Full address…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-btn" onclick="closeModal('donorModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('donorModal');showToast('✅ Donor registered successfully!','success')">Register Donor</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Request Modal -->
+<div class="modal-overlay" id="requestModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📋 Create Blood Request</div>
+      <button class="modal-close" onclick="closeModal('requestModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Hospital Name</label><input type="text" placeholder="Enter hospital name"></div>
+        <div class="form-group"><label>Doctor Name</label><input type="text" placeholder="Requesting doctor"></div>
+        <div class="form-group"><label>Blood Type Required</label><select><option>Select…</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
+        <div class="form-group"><label>Units Required</label><input type="number" value="1" min="1"></div>
+        <div class="form-group"><label>Patient Name</label><input type="text" placeholder="Patient name or ID"></div>
+        <div class="form-group"><label>Priority</label><select><option>Routine</option><option>Urgent</option><option>Emergency</option></select></div>
+        <div class="form-group"><label>Required By</label><input type="datetime-local"></div>
+        <div class="form-group"><label>Purpose</label><select><option>Surgery</option><option>Trauma</option><option>Anemia</option><option>Cancer Treatment</option><option>Other</option></select></div>
+        <div class="form-group full"><label>Additional Notes</label><textarea placeholder="Clinical details or special instructions…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-btn" onclick="closeModal('requestModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('requestModal');showToast('📋 Request submitted successfully!','success')">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Patient Modal -->
+<div class="modal-overlay" id="patientModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🏥 Add New Patient</div>
+      <button class="modal-close" onclick="closeModal('patientModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Patient Name</label><input type="text" placeholder="Full name"></div>
+        <div class="form-group"><label>Blood Type</label><select><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
+        <div class="form-group"><label>Ward</label><select><option>ICU</option><option>Surgery</option><option>Emergency</option><option>Oncology</option><option>Maternity</option><option>General</option></select></div>
+        <div class="form-group"><label>Attending Doctor</label><input type="text" placeholder="Doctor name"></div>
+        <div class="form-group"><label>Units Required</label><input type="number" value="2" min="1"></div>
+        <div class="form-group"><label>Priority</label><select><option>Critical</option><option>Moderate</option><option>Stable</option></select></div>
+        <div class="form-group full"><label>Diagnosis / Notes</label><textarea placeholder="Medical notes…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-btn" onclick="closeModal('patientModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('patientModal');showToast('🏥 Patient added successfully!','success')">Add Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transfusion Modal -->
+<div class="modal-overlay" id="transfusionModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">💉 Record Transfusion</div>
+      <button class="modal-close" onclick="closeModal('transfusionModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Patient ID</label><input type="text" placeholder="Enter patient ID"></div>
+        <div class="form-group"><label>Blood Bag ID</label><input type="text" placeholder="Enter bag ID"></div>
+        <div class="form-group"><label>Blood Type</label><select><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
+        <div class="form-group"><label>Units</label><input type="number" value="1" min="1"></div>
+        <div class="form-group"><label>Administering Doctor</label><input type="text" placeholder="Doctor name"></div>
+        <div class="form-group"><label>Cross-Match Result</label><select><option>Pass</option><option>Fail — Reaction</option><option>Pending</option></select></div>
+        <div class="form-group full"><label>Notes</label><textarea placeholder="Any observations…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-btn" onclick="closeModal('transfusionModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('transfusionModal');showToast('💉 Transfusion recorded!','success')">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // ====== NAVIGATION ======
+  function navigate(page, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (el) el.classList.add('active');
+    const titles = {
+      dashboard: 'Dashboard', inventory: 'Blood Inventory', donors: 'Donor Management',
+      patients: 'Patients', requests: 'Blood Requests', transfusions: 'Transfusion Records',
+      alerts: 'Alerts & Expiry', reports: 'Reports & Analytics', settings: 'Settings'
+    };
+    document.getElementById('pageTitle').textContent = titles[page] || page;
+  }
+
+  // ====== MODALS ======
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  // Close modal on backdrop click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+
+  // ====== TOAST ======
+  function showToast(message, type = 'info') {
+    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${message}</span>`;
+    const container = document.getElementById('toastContainer');
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('out');
+      setTimeout(() => toast.remove(), 300);
+    }, 3200);
+  }
+
+  // ====== CHIP FILTERS ======
+  function filterChip(el) {
+    el.closest('.chips').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ====== COUNTING ANIMATION ======
+  function animateCount(el) {
+    const target = +el.getAttribute('data-target');
+    const duration = 1400;
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(ease * target).toLocaleString();
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Start counting when dashboard loads
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.counting').forEach(el => animateCount(el));
+  });
+
+  // ====== GLOBAL SEARCH ======
+  document.getElementById('globalSearch').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && this.value.trim()) {
+      showToast(`🔍 Searching for "${this.value}"…`, 'info');
+    }
+  });
+
+  // Keyboard shortcut: / to focus search
+  document.addEventListener('keydown', function(e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      document.getElementById('globalSearch').focus();
+    }
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  // Simulate live activity feed update
+  setInterval(() => {
+    const msgs = [
+      ['🩸 New donation — O+ unit added to Refrigerator A', 'success'],
+      ['📋 New request from Medanta Hospital (A+ ×2)', 'info'],
+      ['💉 Transfusion complete — PT-4891', 'success'],
+      ['⚠️ Temperature check alert — Storage Unit B', 'warning'],
+    ];
+    const [msg, type] = msgs[Math.floor(Math.random() * msgs.length)];
+    showToast(msg, type);
+  }, 18000);
+</script>
+</body>
+</html>
